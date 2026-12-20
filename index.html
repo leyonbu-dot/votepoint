@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VotePoint — Global Digital Identity & Voting Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            vp: {
+              navy: '#0F2942',
+              navyLight: '#173A5E',
+              emerald: '#10B981',
+              emeraldDark: '#059669',
+              royal: '#2563EB',
+              gold: '#F59E0B',
+              bg: '#F1F5F9'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .fade-in { animation: fadeIn 0.25s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes scanPulse {
+      0% { transform: translateY(-28px); opacity: 0.2; }
+      50% { transform: translateY(28px); opacity: 1; }
+      100% { transform: translateY(-28px); opacity: 0.2; }
+    }
+    .bio-scan-line { animation: scanPulse 1.2s ease-in-out infinite; }
+  </style>
+</head>
+<body class="bg-slate-200 min-h-screen flex flex-col">
+
+  <!-- TOP ECOSYSTEM SWITCHER -->
+  <header class="bg-slate-900 text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-md z-40">
+    <div class="flex items-center gap-2">
+      <div class="w-7 h-7 rounded-lg bg-vp-emerald text-vp-navy font-black flex items-center justify-center text-sm">✓</div>
+      <div>
+        <span class="font-extrabold text-sm tracking-tight">Vote<span class="text-vp-emerald">Point</span></span>
+        <span class="hidden sm:inline text-[10px] text-slate-400 ml-2 uppercase tracking-wider">Master Ecosystem v1.0</span>
+      </div>
+    </div>
+    <div class="flex items-center gap-1.5 bg-slate-800 p-1 rounded-xl">
+      <button id="prod-btn-voter" type="button" onclick="switchProduct('voter')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-vp-emerald text-vp-navy transition">1. Mobile Voter App</button>
+      <button id="prod-btn-organizer" type="button" onclick="switchProduct('organizer')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white transition">2. Organizer Portal</button>
+      <button id="prod-btn-admin" type="button" onclick="switchProduct('admin')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white transition">3. Super Admin</button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 flex items-start justify-center p-3 sm:p-6 overflow-x-hidden">
+
+    <!-- ==================== PRODUCT 1: MOBILE VOTER APP ==================== -->
+    <section id="product-voter" class="w-full flex justify-center">
+      <div class="w-full max-w-[440px] bg-white rounded-[2rem] shadow-2xl shadow-slate-400/40 border border-slate-200 overflow-hidden flex flex-col min-h-[720px] max-h-[840px] relative">
+
+        <!-- LOGGED-OUT AUTH GATE -->
+        <div id="voter-auth-gate" class="flex-1 flex flex-col overflow-y-auto bg-gradient-to-b from-vp-navy via-vp-navyLight to-slate-900 text-white p-5 fade-in z-30">
+
+          <!-- Welcome View -->
+          <div id="gate-welcome" class="flex-1 flex flex-col justify-between py-4 space-y-6">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold uppercase tracking-widest bg-white/10 text-emerald-300 px-2.5 py-1 rounded-full">Global Voting Identity</span>
+              <select id="gate-lang-top" onchange="syncLang(this.value)" aria-label="Language" class="bg-white/10 border border-white/20 text-white text-[11px] font-semibold rounded-lg px-2 py-1">
+                <option class="text-slate-900" value="English">EN</option>
+                <option class="text-slate-900" value="Français">FR</option>
+                <option class="text-slate-900" value="Hausa">HA</option>
+                <option class="text-slate-900" value="Yorùbá">YO</option>
+                <option class="text-slate-900" value="Igbo">IG</option>
+              </select>
+            </div>
+
+            <div class="text-center space-y-4 my-auto py-4">
+              <div class="w-20 h-20 mx-auto rounded-3xl bg-white/10 border border-white/15 flex items-center justify-center shadow-xl">
+                <svg width="48" height="48" viewBox="0 0 48 48" fill="none" aria-label="VotePoint Logo">
+                  <path d="M24 4L7 10.5V22.5C7 33.1 14.3 42.8 24 45.5C33.7 42.8 41 33.1 41 22.5V10.5L24 4Z" fill="#0F2942"/>
+                  <path d="M24 7.5L10.5 12.7V22.4C10.5 31 16.4 39.2 24 41.7C31.6 39.2 37.5 31 37.5 22.4V12.7L24 7.5Z" stroke="#2563EB" stroke-width="1.8" stroke-opacity="0.8"/>
+                  <rect x="16" y="21" width="16" height="12" rx="2.5" stroke="#FFFFFF" stroke-width="2.2"/>
+                  <path d="M18.5 26.5L22.5 30.5L31.5 18.5" stroke="#10B981" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div>
+                <h1 class="text-3xl font-extrabold tracking-tight">Vote<span class="text-vp-emerald">Point</span></h1>
+                <p class="text-[11px] font-bold uppercase tracking-widest text-emerald-300 mt-2 leading-relaxed">
+                  One Account. One Global Voting Identity.<br/>Multiple Voting Experiences.
+                </p>
+              </div>
+              <p class="text-xs text-slate-300 max-w-xs mx-auto leading-relaxed">
+                Create your verified identity once and participate securely in authorized school, institutional, corporate, and entertainment voting worldwide.
+              </p>
+            </div>
+
+            <div class="space-y-3">
+              <button type="button" onclick="showGateView('signup-1')" class="w-full py-3.5 rounded-2xl bg-vp-emerald hover:bg-vp-emeraldDark text-vp-navy font-extrabold text-sm shadow-lg transition">
+                Create Account
+              </button>
+              <button type="button" onclick="showGateView('signin')" class="w-full py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-sm transition">
+                Sign In
+              </button>
+              <div class="pt-2 flex items-center justify-center gap-2 text-[10px] text-slate-400">
+                <span>End-to-End Encrypted</span>•<span>Anonymous Ballots</span>•<span>Audit-Verified</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sign In View -->
+          <div id="gate-signin" class="hidden flex-1 flex flex-col justify-between py-2 space-y-4">
+            <div class="flex items-center justify-between">
+              <button type="button" onclick="showGateView('welcome')" class="text-xs font-bold text-slate-300 hover:text-white">← Back</button>
+              <span class="text-xs font-bold text-emerald-300">Returning User</span>
+            </div>
+            <div class="bg-white text-slate-900 rounded-3xl p-5 shadow-xl space-y-3.5">
+              <div>
+                <h2 class="text-lg font-extrabold text-vp-navy">Sign In to VotePoint</h2>
+                <p class="text-xs text-slate-500">Access your Global Voting Identity.</p>
+              </div>
+              <div>
+                <label class="text-[11px] font-bold text-slate-600">Email or Phone Number</label>
+                <input id="si-identifier" type="text" placeholder="you@example.com or +234..." class="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-vp-royal/30" />
+              </div>
+              <div>
+                <div class="flex items-center justify-between">
+                  <label class="text-[11px] font-bold text-slate-600">Password</label>
+                  <button type="button" onclick="openAuthModal('forgot')" class="text-[11px] font-bold text-vp-royal hover:underline">Forgot password?</button>
+                </div>
+                <input id="si-password" type="password" placeholder="Enter password" class="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-vp-royal/30" />
+              </div>
+              <button type="button" onclick="handleSignIn()" class="w-full py-3 rounded-xl bg-vp-navy hover:bg-vp-navyLight text-white font-bold text-sm shadow transition">
+                Sign In
+              </button>
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <button type="button" onclick="openAuthModal('passkey')" class="py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-bold text-vp-navy">🔑 Passkey Login</button>
+                <button type="button" onclick="openBiometric('login', 'Biometric Sign In', 'Press & hold thumbprint to unlock your account.')" class="py-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-[11px] font-bold text-emerald-800">🫆 Biometric Login</button>
+              </div>
+              <div class="pt-2 border-t border-slate-100 flex flex-wrap justify-center gap-x-3 gap-y-1 text-[10px] font-semibold text-slate-500">
+                <button type="button" onclick="openAuthModal('2fa')" class="hover:text-vp-royal">2FA</button>
+                <button type="button" onclick="openAuthModal('recovery')" class="hover:text-vp-royal">Account Recovery</button>
+                <button type="button" onclick="openAuthModal('suspicious')" class="hover:text-amber-600">Suspicious Alert</button>
+                <button type="button" onclick="openAuthModal('devices')" class="hover:text-vp-royal">Devices</button>
+                <button type="button" onclick="openAuthModal('locked')" class="hover:text-red-600">Locked</button>
+              </div>
+            </div>
+            <p class="text-center text-xs text-slate-300">New to VotePoint? <button type="button" onclick="showGateView('signup-1')" class="font-bold text-vp-emerald hover:underline">Create Account</button></p>
+          </div>
+
+          <!-- Sign Up Step 1 -->
+          <div id="gate-signup-1" class="hidden flex-1 flex flex-col space-y-3 py-1">
+            <div class="flex items-center justify-between">
+              <button type="button" onclick="showGateView('welcome')" class="text-xs font-bold text-slate-300 hover:text-white">← Back</button>
+              <span class="text-[11px] font-bold text-emerald-300">Step 1 of 4 • Account Details</span>
+            </div>
+            <div class="bg-white text-slate-900 rounded-3xl p-4 shadow-xl space-y-2.5">
+              <h2 class="text-base font-extrabold text-vp-navy">Create Global Account</h2>
+              <!-- Profile Photo Upload -->
+              <div class="flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-2xl p-2.5">
+                <div id="su-photo-preview" class="w-12 h-12 rounded-2xl bg-vp-navy/10 text-vp-navy flex items-center justify-center text-lg font-extrabold overflow-hidden shrink-0">📷</div>
+                <div class="flex-1 min-w-0">
+                  <p class="text-[11px] font-bold text-vp-navy">Upload Profile Photo</p>
+                  <p class="text-[10px] text-slate-500">Shown on your dashboard & Global ID</p>
+                </div>
+                <label class="px-3 py-1.5 rounded-xl bg-vp-navy text-white text-[10px] font-bold cursor-pointer hover:bg-vp-navyLight shrink-0">
+                  Choose
+                  <input id="su-photo-input" type="file" accept="image/*" onchange="handleSignupPhoto(event)" class="hidden" />
+                </label>
+              </div>
+              <div>
+                <label class="text-[10px] font-bold text-slate-600 uppercase">Full Name</label>
+                <input id="su-name" type="text" placeholder="e.g., Daniel Hezekiah" class="mt-0.5 w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div>
+                  <label class="text-[10px] font-bold text-slate-600 uppercase">Email</label>
+                  <input id="su-email" type="email" placeholder="you@school.edu" class="mt-0.5 w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs" />
+                </div>
+                <div>
+                  <label class="text-[10px] font-bold text-slate-600 uppercase">Phone</label>
+                  <input id="su-phone" type="tel" placeholder="+234 800 000 0000" class="mt-0.5 w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="text-[10px] font-bold text-slate-600 uppercase">Country</label>
+                  <select id="su-country" class="mt-0.5 w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold">
+                    <option value="Nigeria">Nigeria</option>
+                    <option value="Ghana">Ghana</option>
+                    <option value="Kenya">Kenya</option>
+                    <option value="UK">UK</option>
+                    <option value="USA">USA</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="text-[10px] font-bold text-slate-600 uppercase">Language</label>
+                  <select id="su-lang" class="mt-0.5 w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold">
+                    <option>English</option>
+                    <option>Français</option>
+                    <option>Hausa</option>
+                    <option>Yorùbá</option>
+                    <option>Igbo</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="text-[10px] font-bold text-slate-600 uppercase">Create Password</label>
+                <input id="su-password" type="password" oninput="updatePwStrength(this.value)" placeholder="Min. 8 characters" class="mt-0.5 w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs" />
+                <div class="flex items-center gap-2 mt-1">
+                  <div class="flex-1 h-1.5 bg-slate-200 rounded-full overflow-hidden"><div id="pw-bar" class="h-full w-0 bg-red-500 transition-all"></div></div>
+                  <span id="pw-label" class="text-[10px] font-bold text-slate-400">Strength</span>
+                </div>
+              </div>
+              <label class="flex items-start gap-2 text-[11px] text-slate-600 pt-1">
+                <input id="su-terms" type="checkbox" class="mt-0.5 accent-vp-emerald" />
+                <span>I agree to the <strong class="text-vp-navy">Terms & Conditions</strong> and <strong class="text-vp-navy">Privacy Policy</strong>.</span>
+              </label>
+              <button type="button" onclick="submitSignupStep1()" class="w-full py-3 rounded-xl bg-vp-navy hover:bg-vp-navyLight text-white font-bold text-xs shadow">
+                Continue to Verification →
+              </button>
+            </div>
+          </div>
+
+          <!-- Sign Up Step 2 -->
+          <div id="gate-signup-2" class="hidden flex-1 flex flex-col space-y-4 py-2">
+            <div class="flex items-center justify-between">
+              <button type="button" onclick="showGateView('signup-1')" class="text-xs font-bold text-slate-300 hover:text-white">← Back</button>
+              <span class="text-[11px] font-bold text-emerald-300">Step 2 of 4 • Verify Contact</span>
+            </div>
+            <div class="bg-white text-slate-900 rounded-3xl p-5 shadow-xl space-y-4 text-center">
+              <div class="w-12 h-12 mx-auto rounded-2xl bg-blue-50 text-vp-royal flex items-center justify-center text-xl">📩</div>
+              <div>
+                <h2 class="text-base font-extrabold text-vp-navy">Email & Phone Verification</h2>
+                <p class="text-xs text-slate-500 mt-1">We sent a 6-digit code to <strong id="su-otp-dest" class="text-vp-navy"></strong>.</p>
+              </div>
+              <input id="su-otp-input" type="text" maxlength="6" placeholder="123456" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-center font-mono text-xl font-bold tracking-[0.4em]" />
+              <p class="text-[11px] text-emerald-700 font-semibold bg-emerald-50 border border-emerald-200 rounded-lg py-1.5">Demo code: <strong>123456</strong></p>
+              <button type="button" onclick="submitSignupStep2()" class="w-full py-3 rounded-xl bg-vp-emerald hover:bg-vp-emeraldDark text-vp-navy font-extrabold text-sm shadow">
+                Verify & Continue →
+              </button>
+              <p class="text-[11px] text-slate-500">Didn't receive it? <button id="resend-btn" type="button" onclick="startResendTimer()" class="font-bold text-vp-royal hover:underline">Resend (<span id="resend-sec">60</span>s)</button></p>
+            </div>
+          </div>
+
+          <!-- Sign Up Step 3 -->
+          <div id="gate-signup-3" class="hidden flex-1 flex flex-col space-y-4 py-2">
+            <div class="flex items-center justify-between">
+              <button type="button" onclick="showGateView('signup-2')" class="text-xs font-bold text-slate-300 hover:text-white">← Back</button>
+              <span class="text-[11px] font-bold text-emerald-300">Step 3 of 4 • Security Setup</span>
+            </div>
+            <div class="bg-white text-slate-900 rounded-3xl p-5 shadow-xl space-y-4">
+              <div>
+                <h2 class="text-base font-extrabold text-vp-navy">Identity & Biometric Setup</h2>
+                <p class="text-xs text-slate-500 mt-1">Enroll your Passkey / Thumbprint to protect your Global VotePoint ID and authorize future ballots.</p>
+              </div>
+              <label class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs">
+                <div><strong class="text-vp-navy">Enable Two-Factor (2FA)</strong><p class="text-[10px] text-slate-500">Recommended for official elections</p></div>
+                <input id="su-2fa-toggle" type="checkbox" checked class="w-4 h-4 accent-vp-emerald" />
+              </label>
+              <button type="button" onclick="openBiometric('enroll', 'Enroll Thumbprint', 'Press & hold to register your biometric lock.')" class="w-full py-3.5 rounded-2xl bg-vp-navy hover:bg-vp-navyLight text-white font-bold text-sm shadow flex items-center justify-center gap-2">
+                <span>🫆</span> Enroll Biometric Thumbprint
+              </button>
+              <p id="su-bio-note" class="hidden text-center text-xs font-bold text-emerald-600">✓ Biometric thumbprint enrolled!</p>
+              <button type="button" onclick="completeRegistration()" class="w-full py-3 rounded-xl bg-vp-emerald hover:bg-vp-emeraldDark text-vp-navy font-extrabold text-sm shadow">
+                Complete Registration →
+              </button>
+            </div>
+          </div>
+
+          <!-- Sign Up Step 4 -->
+          <div id="gate-signup-4" class="hidden flex-1 flex flex-col justify-center py-4">
+            <div class="bg-white text-slate-900 rounded-3xl p-6 shadow-xl text-center space-y-4">
+              <div class="w-16 h-16 mx-auto rounded-full bg-emerald-100 text-vp-emerald flex items-center justify-center text-3xl font-extrabold">✓</div>
+              <div>
+                <h2 class="text-xl font-extrabold text-vp-navy">Registration Successful!</h2>
+                <p class="text-xs text-slate-500 mt-1">Welcome to VotePoint, <strong id="su-done-name" class="text-vp-navy"></strong>.</p>
+              </div>
+              <div class="bg-vp-navy text-white rounded-2xl p-4 space-y-1">
+                <p class="text-[10px] uppercase tracking-widest text-emerald-300">Your New Global VotePoint ID</p>
+                <p id="su-done-vpid" class="text-lg font-mono font-extrabold tracking-wide"></p>
+              </div>
+              <button type="button" onclick="enterDashboard()" class="w-full py-3.5 rounded-xl bg-vp-emerald hover:bg-vp-emeraldDark text-vp-navy font-extrabold text-sm shadow">
+                Go to VotePoint Dashboard →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- LOGGED-IN APP CONTENT -->
+        <div id="voter-scroll" class="hidden flex-1 overflow-y-auto bg-vp-bg pb-24">
+
+          <!-- TAB 1: HOME -->
+          <div id="vtab-home" class="min-h-full bg-gradient-to-b from-[#070B2A] via-[#0E0E3B] to-[#080723] text-white p-4 pb-6 space-y-5 fade-in">
+
+            <!-- Top Brand Bar -->
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-600 to-fuchsia-500 flex items-center justify-center shadow-lg shadow-purple-600/40 font-black text-white text-lg">V</div>
+                <div>
+                  <div class="text-lg font-extrabold tracking-tight leading-none">Vote<span class="text-purple-400">Point</span></div>
+                  <div class="text-[9px] font-semibold tracking-widest text-indigo-200/80 uppercase mt-0.5">One Account. Global Voting.</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <button type="button" onclick="switchVoterTab('alerts')" class="relative w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center transition" aria-label="Notifications">
+                  <span class="text-base">🔔</span>
+                  <span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] font-extrabold flex items-center justify-center shadow">3</span>
+                </button>
+                <button type="button" onclick="switchVoterTab('profile')" class="relative shrink-0" aria-label="Profile">
+                  <div id="user-avatar-initials" class="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-indigo-600 text-white font-extrabold text-xs flex items-center justify-center ring-2 ring-purple-400/70 shadow-lg overflow-hidden">DH</div>
+                  <span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-blue-500 border-2 border-[#070B2A] text-[8px] font-bold flex items-center justify-center">✓</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Verified Account Glass Card -->
+            <div class="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-3.5 flex items-center justify-between gap-2 shadow-lg">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-full bg-blue-500/90 text-white flex items-center justify-center text-sm font-black shrink-0 shadow shadow-blue-500/40">✓</div>
+                <div class="min-w-0">
+                  <span class="inline-block text-[9px] font-bold uppercase tracking-wider bg-blue-500/25 text-blue-200 border border-blue-400/30 px-2 py-0.5 rounded-full">Verified Account</span>
+                  <h2 class="text-sm font-extrabold leading-tight truncate mt-0.5">Welcome back, <span id="user-display-name">Voter</span>!</h2>
+                  <p class="text-[10px] text-indigo-200/80 font-mono truncate">Global VotePoint ID: <span id="user-display-vpid">VP-GLB-0000-NG</span></p>
+                </div>
+              </div>
+              <select id="home-country-select" onchange="filterByCountry(this.value)" aria-label="Country" class="bg-white/10 border border-white/20 text-white text-[11px] font-semibold rounded-full px-2.5 py-1.5 shrink-0 focus:outline-none">
+                <option class="text-slate-900" value="All">🌍 Worldwide</option>
+                <option class="text-slate-900" value="Nigeria">Nigeria</option>
+                <option class="text-slate-900" value="Ghana">Ghana</option>
+                <option class="text-slate-900" value="Kenya">Kenya</option>
+              </select>
+            </div>
+
+            <!-- Search Bar + Filter -->
+            <div class="flex items-center gap-2">
+              <div class="relative flex-1">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-indigo-300 text-xs">🔍</span>
+                <input type="text" oninput="searchEvents(this.value)" placeholder="Search voting events..." class="w-full pl-9 pr-3.5 py-2.5 rounded-full bg-white/10 border border-white/15 text-xs text-white placeholder-indigo-200/60 focus:outline-none focus:ring-2 focus:ring-purple-500" />
+              </div>
+              <button type="button" onclick="switchVoterTab('explore')" class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-sm shrink-0 transition" aria-label="Filters">⚙️</button>
+            </div>
+
+            <!-- Hero Featured Banner (Carousel Style) -->
+            <div class="relative rounded-3xl overflow-hidden border border-purple-400/30 shadow-xl shadow-purple-900/40 bg-gradient-to-r from-[#1D1B63] via-[#3A2792] to-[#7B2FF7] p-4 min-h-[168px] flex flex-col justify-between">
+              <div class="absolute inset-0 opacity-30 bg-[radial-gradient(circle_at_85%_35%,_rgba(255,255,255,0.8),_transparent_55%)] pointer-events-none"></div>
+              <div class="relative flex items-start justify-between">
+                <span class="text-2xl">👑</span>
+                <span class="text-[10px] font-bold bg-black/40 backdrop-blur-sm text-white px-2.5 py-0.5 rounded-full border border-white/15">1 / 5</span>
+              </div>
+              <div class="relative space-y-2 mt-1">
+                <div>
+                  <h3 class="text-2xl font-black tracking-tight leading-none text-white">Miss World</h3>
+                  <p class="text-[11px] text-indigo-100 mt-1">Vote for your favourite contestant!</p>
+                </div>
+                <button type="button" onclick="openEventModal('ev-awards')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-400 hover:to-purple-400 text-white text-xs font-extrabold shadow-lg shadow-purple-900/50 transition">
+                  Vote Now <span>→</span>
+                </button>
+              </div>
+            </div>
+            <div class="flex items-center justify-center gap-1.5 -mt-2">
+              <span class="w-4 h-1.5 rounded-full bg-purple-400"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-white/25"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-white/25"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-white/25"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-white/25"></span>
+            </div>
+
+            <!-- Featured Events (Horizontal Scroll) -->
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold flex items-center gap-1.5"><span>⭐</span> Featured Events</h3>
+                <button type="button" onclick="switchVoterTab('explore')" class="text-[11px] font-bold text-purple-300 hover:text-white">See All →</button>
+              </div>
+              <div id="home-events-list" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
+            </div>
+
+            <!-- Trending Right Now -->
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold flex items-center gap-1.5"><span>🔥</span> Trending Right Now</h3>
+                <button type="button" onclick="switchVoterTab('explore')" class="text-[11px] font-bold text-purple-300 hover:text-white">See All →</button>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" onclick="openEventModal('ev-awards')" class="rounded-2xl p-2.5 h-24 text-left flex flex-col justify-end bg-gradient-to-t from-purple-950 via-purple-800/80 to-fuchsia-600/60 border border-white/15 hover:border-purple-400 transition">
+                  <p class="text-[11px] font-extrabold leading-tight">Miss Universe</p>
+                  <p class="text-[9px] text-purple-200 font-semibold mt-0.5">📈 2.4M votes</p>
+                </button>
+                <button type="button" onclick="openEventModal('ev-awards')" class="rounded-2xl p-2.5 h-24 text-left flex flex-col justify-end bg-gradient-to-t from-amber-950 via-amber-700/80 to-yellow-500/60 border border-white/15 hover:border-amber-400 transition">
+                  <p class="text-[11px] font-extrabold leading-tight">Global Music</p>
+                  <p class="text-[9px] text-amber-200 font-semibold mt-0.5">📈 1.8M votes</p>
+                </button>
+                <button type="button" onclick="openEventModal('ev-ghana')" class="rounded-2xl p-2.5 h-24 text-left flex flex-col justify-end bg-gradient-to-t from-blue-950 via-blue-800/80 to-cyan-500/60 border border-white/15 hover:border-blue-400 transition">
+                  <p class="text-[11px] font-extrabold leading-tight">Best Athlete</p>
+                  <p class="text-[9px] text-blue-200 font-semibold mt-0.5">📈 1.6M votes</p>
+                </button>
+              </div>
+            </div>
+
+            <!-- Upcoming Events -->
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold flex items-center gap-1.5"><span>📅</span> Upcoming Events</h3>
+                <button type="button" onclick="switchVoterTab('explore')" class="text-[11px] font-bold text-purple-300 hover:text-white">See All →</button>
+              </div>
+              <div class="bg-white text-slate-900 rounded-2xl p-3 flex items-center gap-3 shadow-lg">
+                <div class="w-16 h-16 rounded-xl bg-gradient-to-br from-vp-navy to-indigo-700 text-white flex items-center justify-center text-2xl shrink-0">🗳️</div>
+                <div class="flex-1 min-w-0 space-y-1">
+                  <span class="inline-block text-[9px] font-bold bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full">Starts Soon</span>
+                  <h4 class="text-xs font-extrabold text-vp-navy truncate">Student Union Elections</h4>
+                  <p class="text-[10px] text-slate-500 truncate">University Global • Starts in 3d</p>
+                  <button type="button" onclick="openEventModal('ev-unilag')" class="w-full py-1.5 rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-[11px] font-extrabold">Join Event</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: EXPLORE -->
+          <div id="vtab-explore" class="hidden p-4 space-y-4 fade-in">
+            <div>
+              <h2 class="text-lg font-extrabold text-vp-navy">Explore Voting Marketplace</h2>
+              <p class="text-xs text-slate-500">Official elections, campus awards, and global polls.</p>
+            </div>
+            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="category-chips"></div>
+            <div id="explore-events-list" class="space-y-3"></div>
+          </div>
+
+          <!-- TAB 3: EVENTS / HISTORY -->
+          <div id="vtab-events" class="hidden p-4 space-y-4 fade-in">
+            <div>
+              <h2 class="text-lg font-extrabold text-vp-navy">My Voting History</h2>
+              <p class="text-xs text-slate-500">Private audit receipts—your choices are never exposed.</p>
+            </div>
+            <div id="voting-history-list" class="space-y-2.5"></div>
+          </div>
+
+          <!-- TAB 4: NOTIFICATIONS -->
+          <div id="vtab-alerts" class="hidden p-4 space-y-4 fade-in">
+            <h2 class="text-lg font-extrabold text-vp-navy">Notifications & Security Alerts</h2>
+            <div id="alerts-list" class="space-y-2.5"></div>
+          </div>
+
+          <!-- TAB 5: PROFILE & GLOBAL ID -->
+          <div id="vtab-profile" class="hidden p-4 space-y-4 fade-in">
+            <div class="bg-gradient-to-br from-vp-navy via-vp-navyLight to-slate-900 text-white rounded-3xl p-5 shadow-lg space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold uppercase tracking-widest text-emerald-300">VotePoint Global ID Card</span>
+                <span class="text-[10px] font-bold bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full">✓ KYC Verified</span>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <div id="idcard-photo" class="w-12 h-12 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center font-extrabold text-sm overflow-hidden shrink-0">--</div>
+                  <div class="space-y-1.5">
+                    <div>
+                      <p class="text-[10px] uppercase tracking-wider text-slate-300">Full Name</p>
+                      <p id="idcard-name" class="text-base font-extrabold">Voter</p>
+                    </div>
+                    <div>
+                      <p class="text-[10px] uppercase tracking-wider text-slate-300">Global VotePoint ID</p>
+                      <p id="idcard-vpid" class="text-sm font-mono font-bold text-emerald-300">VP-GLB-0000-NG</p>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 pt-1">
+                      <span id="idcard-country" class="text-[10px] bg-white/10 px-2 py-0.5 rounded-md font-semibold">Nigeria</span>
+                      <span class="text-[10px] bg-white/10 px-2 py-0.5 rounded-md font-semibold">Age 18+ Verified</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="bg-white p-2 rounded-2xl shrink-0">
+                  <svg width="64" height="64" viewBox="0 0 64 64" fill="none" aria-label="Identity QR Code">
+                    <rect x="4" y="4" width="18" height="18" rx="3" stroke="#0F2942" stroke-width="4"/>
+                    <rect x="10" y="10" width="6" height="6" fill="#0F2942"/>
+                    <rect x="42" y="4" width="18" height="18" rx="3" stroke="#0F2942" stroke-width="4"/>
+                    <rect x="48" y="10" width="6" height="6" fill="#0F2942"/>
+                    <rect x="4" y="42" width="18" height="18" rx="3" stroke="#0F2942" stroke-width="4"/>
+                    <rect x="10" y="48" width="6" height="6" fill="#0F2942"/>
+                    <rect x="28" y="8" width="6" height="6" fill="#10B981"/>
+                    <rect x="28" y="20" width="8" height="8" fill="#0F2942"/>
+                    <rect x="28" y="34" width="6" height="6" fill="#0F2942"/>
+                    <rect x="40" y="28" width="8" height="8" fill="#10B981"/>
+                    <rect x="42" y="44" width="6" height="6" fill="#0F2942"/>
+                    <rect x="52" y="42" width="8" height="16" fill="#0F2942"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden divide-y divide-slate-100">
+              <button type="button" onclick="openAuthModal('devices')" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-slate-50 text-left">
+                <div class="flex items-center gap-3"><span class="text-base">🛡️</span><div><p class="text-xs font-bold text-vp-navy">Trusted Devices & Sessions</p><p class="text-[11px] text-slate-500">Manage active logins & 2FA</p></div></div>
+                <span class="text-slate-400">›</span>
+              </button>
+              <button type="button" onclick="openAuthModal('suspicious')" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-slate-50 text-left">
+                <div class="flex items-center gap-3"><span class="text-base">⚠️</span><div><p class="text-xs font-bold text-vp-navy">Security Alerts Center</p><p class="text-[11px] text-slate-500">Review flagged login attempts</p></div></div>
+                <span class="text-slate-400">›</span>
+              </button>
+              <button type="button" onclick="signOutVoter()" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-red-50 text-left">
+                <div class="flex items-center gap-3"><span class="text-base">🚪</span><div><p class="text-xs font-bold text-red-600">Sign Out</p><p class="text-[11px] text-slate-500">Return to Welcome & Login screen</p></div></div>
+                <span class="text-red-400">›</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5-TAB BOTTOM NAVIGATION -->
+        <nav id="voter-bottom-nav" class="hidden absolute bottom-0 inset-x-0 bg-[#070B2A]/95 backdrop-blur-md border-t border-white/10 px-2 py-2 grid grid-cols-5 z-20">
+          <button id="bnav-home" type="button" onclick="switchVoterTab('home')" class="flex flex-col items-center gap-0.5 text-purple-400 font-bold">
+            <span class="text-base">🏠</span><span class="text-[10px]">Home</span>
+          </button>
+          <button id="bnav-explore" type="button" onclick="switchVoterTab('explore')" class="flex flex-col items-center gap-0.5 text-slate-400 font-semibold">
+            <span class="text-base">🧭</span><span class="text-[10px]">Explore</span>
+          </button>
+          <button id="bnav-events" type="button" onclick="switchVoterTab('events')" class="flex flex-col items-center gap-0.5 text-slate-400 font-semibold">
+            <span class="text-base">📅</span><span class="text-[10px]">Events</span>
+          </button>
+          <button id="bnav-alerts" type="button" onclick="switchVoterTab('alerts')" class="relative flex flex-col items-center gap-0.5 text-slate-400 font-semibold">
+            <span class="text-base">🔔</span><span class="text-[10px]">Alerts</span>
+            <span class="absolute top-0 right-4 w-3.5 h-3.5 rounded-full bg-rose-500 text-white text-[8px] font-bold flex items-center justify-center">3</span>
+          </button>
+          <button id="bnav-profile" type="button" onclick="switchVoterTab('profile')" class="flex flex-col items-center gap-0.5 text-slate-400 font-semibold">
+            <span class="text-base">👤</span><span class="text-[10px]">Profile</span>
+          </button>
+        </nav>
+      </div>
+    </section>
+
+    <!-- ==================== PRODUCT 2: ORGANIZER PORTAL ==================== -->
+    <section id="product-organizer" class="hidden w-full max-w-5xl space-y-4 fade-in">
+      <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-vp-emerald">VotePoint Organizer Portal</span>
+          <h2 class="text-xl font-extrabold text-vp-navy">UNILAG Electoral Committee & Events</h2>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" onclick="openCreateEventModal()" class="px-4 py-2 rounded-xl bg-vp-navy text-white text-xs font-bold shadow hover:bg-vp-navyLight">+ Create Event</button>
+          <button type="button" onclick="exportAuditCSV()" class="px-4 py-2 rounded-xl bg-slate-100 text-vp-navy text-xs font-bold hover:bg-slate-200">Export CSV</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200">
+          <p class="text-[11px] text-slate-500 font-semibold">Active Events</p>
+          <p id="org-stat-events" class="text-2xl font-extrabold text-vp-navy mt-1">3</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200">
+          <p class="text-[11px] text-slate-500 font-semibold">Total Votes Cast</p>
+          <p id="org-stat-votes" class="text-2xl font-extrabold text-vp-emerald mt-1">5,352</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200">
+          <p class="text-[11px] text-slate-500 font-semibold">Paid Contest Revenue</p>
+          <p class="text-2xl font-extrabold text-vp-navy mt-1">₦451,000</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200">
+          <p class="text-[11px] text-slate-500 font-semibold">Duplicates Blocked</p>
+          <p class="text-2xl font-extrabold text-amber-500 mt-1">14</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl p-5 border border-slate-200 space-y-3">
+        <h3 class="text-sm font-extrabold text-vp-navy">Managed Events</h3>
+        <div id="org-events-table" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== PRODUCT 3: SUPER ADMIN CONSOLE ==================== -->
+    <section id="product-admin" class="hidden w-full max-w-5xl space-y-4 fade-in">
+      <div class="bg-vp-navy text-white rounded-3xl p-5 shadow-md flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-emerald-300">VotePoint Super Admin Console</span>
+          <h2 class="text-xl font-extrabold">Global Platform Operations & Immutable Audit</h2>
+        </div>
+        <button type="button" onclick="exportAuditCSV()" class="px-4 py-2 rounded-xl bg-vp-emerald text-vp-navy text-xs font-extrabold">Download Audit Log (CSV)</button>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200"><p class="text-[11px] text-slate-500 font-semibold">Global Users</p><p class="text-2xl font-extrabold text-vp-navy mt-1">128,410</p></div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200"><p class="text-[11px] text-slate-500 font-semibold">Verified Orgs</p><p class="text-2xl font-extrabold text-vp-emerald mt-1">342</p></div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200"><p class="text-[11px] text-slate-500 font-semibold">Countries Served</p><p class="text-2xl font-extrabold text-vp-royal mt-1">18</p></div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200"><p class="text-[11px] text-slate-500 font-semibold">Audit Records</p><p id="admin-audit-count" class="text-2xl font-extrabold text-vp-navy mt-1">0</p></div>
+      </div>
+
+      <div class="bg-white rounded-3xl p-5 border border-slate-200 space-y-3">
+        <h3 class="text-sm font-extrabold text-vp-navy">Tamper-Evident Audit Log</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-400 uppercase text-[10px]">
+                <th class="py-2 pr-3">Timestamp</th>
+                <th class="py-2 pr-3">Event Type</th>
+                <th class="py-2 pr-3">Details</th>
+                <th class="py-2">Hash</th>
+              </tr>
+            </thead>
+            <tbody id="admin-audit-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Event Voting Modal -->
+  <div id="modal-event" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4 max-h-[88vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span id="mev-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Official Election</span>
+          <h3 id="mev-title" class="text-base font-extrabold text-vp-navy mt-1">Event Title</h3>
+          <p id="mev-org" class="text-xs text-slate-500">Organization</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-event')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600">×</button>
+      </div>
+      <div id="mev-candidates" class="space-y-2.5"></div>
+      <div id="mev-summary" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs font-bold text-vp-navy"></div>
+      <button id="mev-submit-btn" type="button" onclick="proceedToBiometric()" class="w-full py-3 rounded-xl bg-vp-navy hover:bg-vp-navyLight text-white font-extrabold text-sm shadow">
+        Verify Thumbprint & Cast Vote
+      </button>
+    </div>
+  </div>
+
+  <!-- Biometric Thumbprint Modal -->
+  <div id="modal-biometric" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl max-w-xs w-full p-6 shadow-2xl text-center space-y-4">
+      <div>
+        <h3 id="bio-title" class="text-base font-extrabold text-vp-navy">Biometric Verification</h3>
+        <p id="bio-desc" class="text-xs text-slate-500 mt-1">Press & hold the thumbprint pad below until it reaches 100%.</p>
+      </div>
+      <button id="bio-pad" type="button"
+        onmousedown="startBioScan()" onmouseup="stopBioScan()" onmouseleave="stopBioScan()"
+        ontouchstart="startBioScan(event)" ontouchend="stopBioScan()"
+        class="relative w-28 h-28 mx-auto rounded-full bg-slate-100 border-4 border-vp-navy/20 flex items-center justify-center overflow-hidden select-none active:scale-95 transition">
+        <span class="text-5xl">🫆</span>
+        <div id="bio-scan-line" class="hidden absolute inset-x-0 h-1 bg-vp-emerald shadow-lg bio-scan-line"></div>
+      </button>
+      <div class="space-y-1">
+        <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+          <div id="bio-progress" class="h-full w-0 bg-vp-emerald transition-all duration-75"></div>
+        </div>
+        <p id="bio-status" class="text-xs font-bold text-slate-500">0% — Hold to verify</p>
+      </div>
+      <button type="button" onclick="closeModal('modal-biometric')" class="text-xs font-semibold text-slate-400 hover:text-slate-600">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Auth & Security Center Modal (10 Flows) -->
+  <div id="modal-auth" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-vp-navy">Security Center</span>
+        <button type="button" onclick="closeModal('modal-auth')" class="w-7 h-7 rounded-full bg-slate-100 font-bold text-slate-600">×</button>
+      </div>
+      <div id="auth-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Create Event Modal (Organizer) -->
+  <div id="modal-create-event" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-vp-navy">Create New Event</h3>
+        <button type="button" onclick="closeModal('modal-create-event')" class="w-7 h-7 rounded-full bg-slate-100 font-bold">×</button>
+      </div>
+      <input id="ce-title" type="text" placeholder="Event Title (e.g., Faculty Election 2026)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs" />
+      <input id="ce-org" type="text" placeholder="Organization Name" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs" />
+      <select id="ce-mode" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold">
+        <option value="free">Official Election (Free Single Vote)</option>
+        <option value="paid">Paid Award Contest (₦100 / Vote)</option>
+      </select>
+      <button type="button" onclick="createNewEvent()" class="w-full py-3 rounded-xl bg-vp-emerald text-vp-navy font-extrabold text-sm">Publish Live Event</button>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="vp-toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 bg-vp-navy text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl z-50"></div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    var state = {
+      isAuthenticated: false,
+      currentUser: null,
+      draftSignup: null,
+      draftPhotoUrl: null,
+      resendTimer: null,
+      bioTimer: null,
+      bioPercent: 0,
+      pendingBioAction: null,
+      activeEventId: null,
+      selectedCandidateId: null,
+      paidQty: {},
+      selectedCategory: 'All',
+      selectedCountry: 'All',
+      searchQuery: '',
+      votingHistory: [],
+      alerts: [
+        { title: 'Welcome to VotePoint v1.0', body: 'Your Global Voting Identity is protected with 256-bit encryption and biometric locking.', time: 'Just now' },
+        { title: 'Election Window Closing Soon', body: 'UNILAG Faculty of Engineering Election closes in 04h 22m.', time: '12m ago' }
+      ],
+      auditLogs: [
+        { ts: new Date().toLocaleTimeString(), type: 'SYSTEM_BOOT', detail: 'VotePoint Master Ecosystem v1.0 initialized', hash: 'vp_sys_01a9f2' }
+      ],
+      events: [
+        {
+          id: 'ev-unilag',
+          title: 'UNILAG Faculty of Engineering Election',
+          org: 'University of Lagos • SUEC',
+          country: 'Nigeria',
+          category: 'University',
+          mode: 'free',
+          price: 0,
+          votesCast: 842,
+          voted: false,
+          candidates: [
+            { id: 'c1', name: 'Ibrahim Yusuf', role: 'Progressive Student Coalition' },
+            { id: 'c2', name: 'Chidinma Nwosu', role: 'Innovation & Inclusion Ticket' },
+            { id: 'c3', name: 'Tunde Alabi', role: 'Student Welfare Front' }
+          ]
+        },
+        {
+          id: 'ev-awards',
+          title: 'Nigeria Campus Entertainment Awards',
+          org: 'NCEA 2026 Committee',
+          country: 'Nigeria',
+          category: 'Entertainment',
+          mode: 'paid',
+          price: 100,
+          votesCast: 4510,
+          voted: false,
+          candidates: [
+            { id: 'a1', name: 'DJ Neptune Jnr', role: 'Best Campus DJ • 1,420 votes' },
+            { id: 'a2', name: 'Kemi Adebayo', role: 'Best Student Entrepreneur • 2,110 votes' },
+            { id: 'a3', name: "David 'D-Vibes' Okon", role: 'Male Artist of the Year • 980 votes' }
+          ]
+        },
+        {
+          id: 'ev-ghana',
+          title: 'West Africa Tech Leaders Poll',
+          org: 'Pan-African Innovation Council',
+          country: 'Ghana',
+          category: 'Corporate',
+          mode: 'free',
+          price: 0,
+          votesCast: 1204,
+          voted: false,
+          candidates: [
+            { id: 'g1', name: 'Kwame Mensah', role: 'Fintech Infrastructure Lead' },
+            { id: 'g2', name: 'Amina Bello', role: 'AI & Civic Tech Chair' }
+          ]
+        }
+      ]
+    };
+
+    function genHash() {
+      return 'vp_tx_' + Math.random().toString(16).slice(2, 10);
+    }
+
+    function showToast(msg) {
+      var t = document.getElementById('vp-toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(function() { t.classList.add('hidden'); }, 2600);
+    }
+
+    function addAudit(type, detail) {
+      state.auditLogs.unshift({
+        ts: new Date().toLocaleTimeString(),
+        type: type,
+        detail: detail,
+        hash: genHash()
+      });
+      renderAdminAudit();
+    }
+
+    function closeModal(id) {
+      var el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+      stopBioScan();
+    }
+
+    function switchProduct(prod) {
+      ['voter', 'organizer', 'admin'].forEach(function(p) {
+        document.getElementById('product-' + p).classList.toggle('hidden', p !== prod);
+        var btn = document.getElementById('prod-btn-' + p);
+        if (p === prod) {
+          btn.className = 'px-3 py-1.5 rounded-lg text-[11px] font-bold bg-vp-emerald text-vp-navy transition';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white transition';
+        }
+      });
+      if (prod === 'organizer') renderOrganizer();
+      if (prod === 'admin') renderAdminAudit();
+    }
+
+    function switchVoterTab(tab) {
+      ['home', 'explore', 'events', 'alerts', 'profile'].forEach(function(t) {
+        document.getElementById('vtab-' + t).classList.toggle('hidden', t !== tab);
+        var b = document.getElementById('bnav-' + t);
+        if (t === tab) {
+          b.className = 'relative flex flex-col items-center gap-0.5 text-purple-400 font-bold';
+        } else {
+          b.className = 'relative flex flex-col items-center gap-0.5 text-slate-400 font-semibold';
+        }
+      });
+      if (tab === 'home') renderHomeEvents();
+      if (tab === 'explore') renderExplore();
+      if (tab === 'events') renderHistory();
+      if (tab === 'alerts') renderAlerts();
+    }
+
+    // ---------- AUTH GATE ----------
+    function showGateView(view) {
+      ['welcome', 'signin', 'signup-1', 'signup-2', 'signup-3', 'signup-4'].forEach(function(v) {
+        var el = document.getElementById('gate-' + v);
+        if (el) el.classList.toggle('hidden', v !== view);
+      });
+    }
+
+    function syncLang(val) {
+      showToast('Language set to ' + val);
+    }
+
+    function updatePwStrength(pw) {
+      var bar = document.getElementById('pw-bar');
+      var lbl = document.getElementById('pw-label');
+      var score = 0;
+      if (pw.length >= 6) score++;
+      if (pw.length >= 8) score++;
+      if (/[A-Z0-9]/.test(pw)) score++;
+      if (/[^A-Za-z0-9]/.test(pw)) score++;
+      var colors = ['bg-red-500', 'bg-orange-500', 'bg-amber-500', 'bg-vp-emerald'];
+      var labels = ['Weak', 'Fair', 'Good', 'Strong'];
+      bar.style.width = (score * 25) + '%';
+      bar.className = 'h-full transition-all ' + (colors[Math.max(0, score - 1)] || 'bg-red-500');
+      lbl.textContent = pw ? (labels[Math.max(0, score - 1)] || 'Weak') : 'Strength';
+    }
+
+    function handleSignupPhoto(ev) {
+      var file = ev.target && ev.target.files ? ev.target.files[0] : null;
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        state.draftPhotoUrl = e.target.result;
+        document.getElementById('su-photo-preview').innerHTML = '<img src="' + state.draftPhotoUrl + '" alt="Profile preview" class="w-full h-full object-cover" />';
+        showToast('Profile photo uploaded!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function submitSignupStep1() {
+      var name = document.getElementById('su-name').value.trim();
+      var email = document.getElementById('su-email').value.trim();
+      var phone = document.getElementById('su-phone').value.trim();
+      var country = document.getElementById('su-country').value;
+      var pw = document.getElementById('su-password').value;
+      var terms = document.getElementById('su-terms').checked;
+      if (!name || !email || !pw) { showToast('Please fill in name, email, and password.'); return; }
+      if (!terms) { showToast('Please accept the Terms & Privacy Policy.'); return; }
+      var cc = country === 'Nigeria' ? 'NG' : country === 'Ghana' ? 'GH' : country === 'Kenya' ? 'KE' : country === 'UK' ? 'UK' : 'US';
+      var num = Math.floor(1000 + Math.random() * 9000);
+      state.draftSignup = { name: name, email: email, phone: phone, country: country, vpId: 'VP-GLB-' + num + '-' + cc, photoUrl: state.draftPhotoUrl || null };
+      document.getElementById('su-otp-dest').textContent = email;
+      document.getElementById('su-otp-input').value = '';
+      showGateView('signup-2');
+      startResendTimer();
+    }
+
+    function startResendTimer() {
+      clearInterval(state.resendTimer);
+      var s = 60;
+      document.getElementById('resend-sec').textContent = s;
+      state.resendTimer = setInterval(function() {
+        s--;
+        var el = document.getElementById('resend-sec');
+        if (el) el.textContent = Math.max(0, s);
+        if (s <= 0) clearInterval(state.resendTimer);
+      }, 1000);
+    }
+
+    function submitSignupStep2() {
+      var code = document.getElementById('su-otp-input').value.trim();
+      if (code !== '123456') { showToast('Use demo code 123456 to verify.'); return; }
+      clearInterval(state.resendTimer);
+      addAudit('OTP_VERIFIED', 'Contact verified for ' + state.draftSignup.email);
+      showGateView('signup-3');
+    }
+
+    function completeRegistration() {
+      if (!state.draftSignup) return;
+      document.getElementById('su-done-name').textContent = state.draftSignup.name;
+      document.getElementById('su-done-vpid').textContent = state.draftSignup.vpId;
+      addAudit('USER_REGISTERED', 'New Global ID ' + state.draftSignup.vpId + ' created');
+      showGateView('signup-4');
+    }
+
+    function enterDashboard() {
+      if (!state.draftSignup) return;
+      loginVoter(state.draftSignup, 'USER_LOGIN', 'New user entered dashboard');
+    }
+
+    function handleSignIn() {
+      var id = document.getElementById('si-identifier').value.trim();
+      var pw = document.getElementById('si-password').value;
+      if (!id || !pw) { showToast('Enter your email/phone and password.'); return; }
+      var derivedName = 'VotePoint Member';
+      if (id.indexOf('@') !== -1) {
+        derivedName = id.split('@')[0].split('.').join(' ').split('_').join(' ').split('-').join(' ');
+        derivedName = derivedName.replace(/\b\w/g, function(c) { return c.toUpperCase(); });
+      }
+      loginVoter({
+        name: derivedName,
+        email: id,
+        country: 'Nigeria',
+        vpId: 'VP-GLB-9421-NG'
+      }, 'PASSWORD_LOGIN', 'User signed in with credentials');
+    }
+
+    function loginVoter(user, auditType, auditDetail) {
+      state.isAuthenticated = true;
+      state.currentUser = user;
+      var initials = (user.name || 'VP').split(' ').filter(Boolean).map(function(n) { return n[0]; }).join('').slice(0, 2).toUpperCase();
+      var avatarEl = document.getElementById('user-avatar-initials');
+      var idPhotoEl = document.getElementById('idcard-photo');
+      if (user.photoUrl) {
+        avatarEl.innerHTML = '<img src="' + user.photoUrl + '" alt="' + user.name + '" class="w-full h-full object-cover" />';
+        if (idPhotoEl) idPhotoEl.innerHTML = '<img src="' + user.photoUrl + '" alt="' + user.name + '" class="w-full h-full object-cover" />';
+      } else {
+        avatarEl.textContent = initials;
+        if (idPhotoEl) idPhotoEl.textContent = initials;
+      }
+      document.getElementById('user-display-name').textContent = user.name;
+      document.getElementById('user-display-vpid').textContent = user.vpId;
+      document.getElementById('idcard-name').textContent = user.name;
+      document.getElementById('idcard-vpid').textContent = user.vpId;
+      document.getElementById('idcard-country').textContent = user.country;
+      document.getElementById('voter-auth-gate').classList.add('hidden');
+      document.getElementById('voter-scroll').classList.remove('hidden');
+      document.getElementById('voter-bottom-nav').classList.remove('hidden');
+      addAudit(auditType, auditDetail);
+      switchVoterTab('home');
+      showToast('Welcome, ' + user.name + '!');
+    }
+
+    function signOutVoter() {
+      state.isAuthenticated = false;
+      state.currentUser = null;
+      document.getElementById('voter-scroll').classList.add('hidden');
+      document.getElementById('voter-bottom-nav').classList.add('hidden');
+      document.getElementById('voter-auth-gate').classList.remove('hidden');
+      showGateView('welcome');
+      addAudit('USER_SIGNOUT', 'Voter signed out');
+      showToast('Signed out safely.');
+    }
+
+    // ---------- EVENTS & VOTING ----------
+    function filterByCountry(c) {
+      state.selectedCountry = c;
+      renderHomeEvents();
+    }
+
+    function searchEvents(q) {
+      state.searchQuery = q.toLowerCase();
+      renderHomeEvents();
+    }
+
+    function getFilteredEvents() {
+      return state.events.filter(function(e) {
+        var matchCountry = state.selectedCountry === 'All' || e.country === state.selectedCountry;
+        var matchCat = state.selectedCategory === 'All' || e.category === state.selectedCategory;
+        var matchQ = !state.searchQuery || e.title.toLowerCase().indexOf(state.searchQuery) !== -1 || e.org.toLowerCase().indexOf(state.searchQuery) !== -1;
+        return matchCountry && matchCat && matchQ;
+      });
+    }
+
+    function eventCardHTML(e) {
+      var badge = e.mode === 'paid'
+        ? '<span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">₦' + e.price + '/vote</span>'
+        : '<span class="text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">Official • Free</span>';
+      var status = e.voted && e.mode === 'free'
+        ? '<span class="text-[10px] font-bold text-emerald-600">✓ Voted</span>'
+        : '<span class="text-[10px] font-bold text-vp-royal">Vote →</span>';
+      return '<div onclick="openEventModal(\'' + e.id + '\')" class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm hover:border-vp-royal cursor-pointer transition space-y-2">'
+        + '<div class="flex items-start justify-between gap-2"><div>' + badge + '<h4 class="text-xs font-extrabold text-vp-navy mt-1.5">' + e.title + '</h4><p class="text-[11px] text-slate-500">' + e.org + ' • ' + e.country + '</p></div></div>'
+        + '<div class="flex items-center justify-between pt-2 border-t border-slate-100 text-[11px]"><span class="text-slate-500 font-semibold">' + e.votesCast.toLocaleString() + ' votes</span>' + status + '</div>'
+        + '</div>';
+    }
+
+    function renderHomeEvents() {
+      var list = getFilteredEvents();
+      var grads = [
+        'from-indigo-900 via-blue-800 to-purple-700',
+        'from-rose-900 via-red-800 to-orange-700',
+        'from-slate-900 via-indigo-900 to-blue-800'
+      ];
+      document.getElementById('home-events-list').innerHTML = list.map(function(e, i) {
+        var tag = e.mode === 'paid'
+          ? '<span class="inline-block text-[9px] font-bold bg-emerald-500 text-white px-2 py-0.5 rounded-full">Trending</span>'
+          : '<span class="inline-block text-[9px] font-bold bg-fuchsia-500 text-white px-2 py-0.5 rounded-full">Live Now</span>';
+        var btnLabel = (e.voted && e.mode === 'free') ? '✓ Voted' : 'Vote Now';
+        return '<div onclick="openEventModal(\'' + e.id + '\')" class="w-[155px] shrink-0 rounded-2xl p-3 bg-gradient-to-br ' + grads[i % grads.length] + ' border border-white/15 shadow-lg cursor-pointer flex flex-col justify-between min-h-[162px] hover:border-purple-400 transition">'
+          + '<div>' + tag + '<h4 class="text-xs font-extrabold text-white mt-2 leading-snug">' + e.title + '</h4><p class="text-[10px] text-indigo-200/80 mt-1">' + e.votesCast.toLocaleString() + ' votes</p></div>'
+          + '<button type="button" class="mt-3 w-full py-1.5 rounded-full bg-white/15 hover:bg-purple-500 text-white text-[10px] font-extrabold border border-white/20 transition">' + btnLabel + '</button>'
+          + '</div>';
+      }).join('') || '<p class="text-xs text-indigo-200/70 py-4">No matching events.</p>';
+    }
+
+    function renderExplore() {
+      var cats = ['All', 'University', 'Entertainment', 'Corporate'];
+      document.getElementById('category-chips').innerHTML = cats.map(function(c) {
+        var cls = state.selectedCategory === c ? 'bg-vp-navy text-white' : 'bg-white border border-slate-200 text-slate-600';
+        return '<button type="button" onclick="state.selectedCategory=\'' + c + '\'; renderExplore();" class="px-3 py-1.5 rounded-full text-[11px] font-bold shrink-0 ' + cls + '">' + c + '</button>';
+      }).join('');
+      document.getElementById('explore-events-list').innerHTML = getFilteredEvents().map(eventCardHTML).join('');
+    }
+
+    function openEventModal(id) {
+      var e = state.events.find(function(x) { return x.id === id; });
+      if (!e) return;
+      if (e.mode === 'free' && e.voted) {
+        addAudit('DUPLICATE_BLOCKED', 'Blocked duplicate vote attempt on ' + e.title);
+        showToast('You already voted in this official election!');
+        return;
+      }
+      state.activeEventId = id;
+      state.selectedCandidateId = e.candidates[0].id;
+      state.paidQty = {};
+      e.candidates.forEach(function(c) { state.paidQty[c.id] = 1; });
+
+      document.getElementById('mev-title').textContent = e.title;
+      document.getElementById('mev-org').textContent = e.org;
+      var badge = document.getElementById('mev-badge');
+      badge.textContent = e.mode === 'paid' ? 'Paid Award Contest • ₦' + e.price + '/vote' : 'Official Election • Free Single Vote';
+      badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full ' + (e.mode === 'paid' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-700');
+
+      renderEventCandidates(e);
+      document.getElementById('modal-event').classList.remove('hidden');
+    }
+
+    function renderEventCandidates(e) {
+      var container = document.getElementById('mev-candidates');
+      var sum = document.getElementById('mev-summary');
+      var btn = document.getElementById('mev-submit-btn');
+
+      if (e.mode === 'free') {
+        sum.classList.add('hidden');
+        btn.textContent = 'Verify Thumbprint & Cast Vote';
+        container.innerHTML = e.candidates.map(function(c) {
+          var sel = state.selectedCandidateId === c.id;
+          return '<button type="button" onclick="state.selectedCandidateId=\'' + c.id + '\'; renderEventCandidates(state.events.find(function(x){return x.id===\'' + e.id + '\';}));" class="w-full p-3 rounded-2xl border-2 text-left flex items-center justify-between transition ' + (sel ? 'border-vp-emerald bg-emerald-50' : 'border-slate-200 bg-white') + '">'
+            + '<div><p class="text-xs font-extrabold text-vp-navy">' + c.name + '</p><p class="text-[11px] text-slate-500">' + c.role + '</p></div>'
+            + '<span class="w-5 h-5 rounded-full border-2 flex items-center justify-center ' + (sel ? 'border-vp-emerald bg-vp-emerald text-white text-[10px]' : 'border-slate-300') + '">' + (sel ? '✓' : '') + '</span></button>';
+        }).join('');
+      } else {
+        var totalVotes = 0;
+        container.innerHTML = e.candidates.map(function(c) {
+          var q = state.paidQty[c.id] || 0;
+          totalVotes += q;
+          return '<div class="p-3 rounded-2xl border border-slate-200 flex items-center justify-between gap-2">'
+            + '<div><p class="text-xs font-extrabold text-vp-navy">' + c.name + '</p><p class="text-[10px] text-slate-500">' + c.role + '</p></div>'
+            + '<div class="flex items-center gap-1.5">'
+            + '<button type="button" onclick="adjPaidQty(\'' + c.id + '\', -1)" class="w-7 h-7 rounded-lg bg-slate-100 font-bold">-</button>'
+            + '<span class="w-6 text-center text-xs font-extrabold">' + q + '</span>'
+            + '<button type="button" onclick="adjPaidQty(\'' + c.id + '\', 1)" class="w-7 h-7 rounded-lg bg-vp-navy text-white font-bold">+</button>'
+            + '</div></div>';
+        }).join('');
+        var amt = totalVotes * e.price;
+        sum.classList.remove('hidden');
+        sum.textContent = 'Total: ' + totalVotes + ' votes × ₦' + e.price + ' = ₦' + amt.toLocaleString();
+        btn.textContent = 'Verify Thumbprint & Pay ₦' + amt.toLocaleString();
+      }
+    }
+
+    function adjPaidQty(cid, delta) {
+      var e = state.events.find(function(x) { return x.id === state.activeEventId; });
+      if (!e) return;
+      state.paidQty[cid] = Math.max(0, (state.paidQty[cid] || 0) + delta);
+      renderEventCandidates(e);
+    }
+
+    function proceedToBiometric() {
+      var e = state.events.find(function(x) { return x.id === state.activeEventId; });
+      if (!e) return;
+      closeModal('modal-event');
+      openBiometric(e.mode, 'Mandatory Thumbprint Verification', 'Press & hold to cryptographically sign and lock your ballot.');
+    }
+
+    // ---------- BIOMETRIC SCANNER ----------
+    function openBiometric(action, title, desc) {
+      state.pendingBioAction = action;
+      state.bioPercent = 0;
+      document.getElementById('bio-title').textContent = title;
+      document.getElementById('bio-desc').textContent = desc;
+      document.getElementById('bio-progress').style.width = '0%';
+      document.getElementById('bio-status').textContent = '0% — Hold to verify';
+      document.getElementById('modal-biometric').classList.remove('hidden');
+    }
+
+    function startBioScan(ev) {
+      if (ev && ev.preventDefault) ev.preventDefault();
+      if (state.bioTimer) return;
+      document.getElementById('bio-scan-line').classList.remove('hidden');
+      state.bioTimer = setInterval(function() {
+        state.bioPercent = Math.min(100, state.bioPercent + 8);
+        document.getElementById('bio-progress').style.width = state.bioPercent + '%';
+        document.getElementById('bio-status').textContent = state.bioPercent + '% — Scanning thumbprint...';
+        if (state.bioPercent >= 100) {
+          stopBioScan();
+          closeModal('modal-biometric');
+          finishBiometric();
+        }
+      }, 60);
+    }
+
+    function stopBioScan() {
+      clearInterval(state.bioTimer);
+      state.bioTimer = null;
+      var line = document.getElementById('bio-scan-line');
+      if (line) line.classList.add('hidden');
+    }
+
+    function finishBiometric() {
+      if (state.pendingBioAction === 'login') {
+        loginVoter({
+          name: 'Chinonso Obi',
+          email: 'chinonso.obi@unilag.edu.ng',
+          country: 'Nigeria',
+          vpId: 'VP-GLB-9421-NG'
+        }, 'BIOMETRIC_LOGIN', 'Returning user signed in via Biometric Thumbprint');
+        return;
+      }
+      if (state.pendingBioAction === 'enroll') {
+        document.getElementById('su-bio-note').classList.remove('hidden');
+        addAudit('BIOMETRIC_ENROLLED', 'New user enrolled biometric thumbprint');
+        showToast('Thumbprint enrolled successfully!');
+        return;
+      }
+      var e = state.events.find(function(x) { return x.id === state.activeEventId; });
+      if (!e) return;
+      var hash = genHash();
+      if (state.pendingBioAction === 'free') {
+        e.voted = true;
+        e.votesCast += 1;
+        state.votingHistory.unshift({ title: e.title, mode: 'Official Ballot', detail: '1 encrypted vote cast', hash: hash, time: new Date().toLocaleTimeString() });
+        addAudit('BALLOT_CAST', 'Anonymous ballot verified on ' + e.title);
+        showToast('Vote cast! Receipt: ' + hash);
+      } else {
+        var qty = 0;
+        Object.keys(state.paidQty).forEach(function(k) { qty += state.paidQty[k]; });
+        e.votesCast += qty;
+        state.votingHistory.unshift({ title: e.title, mode: 'Paid Contest', detail: qty + ' votes (₦' + (qty * e.price).toLocaleString() + ')', hash: hash, time: new Date().toLocaleTimeString() });
+        addAudit('PAID_VOTES_CAST', qty + ' paid votes recorded on ' + e.title);
+        showToast(qty + ' votes cast! Receipt: ' + hash);
+      }
+      renderHomeEvents();
+      renderOrganizer();
+    }
+
+    function renderHistory() {
+      var el = document.getElementById('voting-history-list');
+      if (!state.votingHistory.length) {
+        el.innerHTML = '<div class="bg-white rounded-2xl p-6 text-center border border-slate-200"><p class="text-xs font-bold text-slate-500">No voting receipts yet.</p><p class="text-[11px] text-slate-400 mt-1">Cast a vote from Home or Explore to generate your cryptographic receipt.</p></div>';
+        return;
+      }
+      el.innerHTML = state.votingHistory.map(function(h) {
+        return '<div class="bg-white rounded-2xl p-3.5 border border-slate-200 space-y-1">'
+          + '<div class="flex items-center justify-between"><span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">' + h.mode + '</span><span class="text-[10px] text-slate-400">' + h.time + '</span></div>'
+          + '<p class="text-xs font-extrabold text-vp-navy">' + h.title + '</p>'
+          + '<p class="text-[11px] text-slate-500">' + h.detail + '</p>'
+          + '<p class="text-[10px] font-mono text-vp-royal">Receipt: ' + h.hash + '</p></div>';
+      }).join('');
+    }
+
+    function renderAlerts() {
+      document.getElementById('alerts-list').innerHTML = state.alerts.map(function(a) {
+        return '<div class="bg-white rounded-2xl p-3.5 border border-slate-200 space-y-1"><div class="flex items-center justify-between"><p class="text-xs font-extrabold text-vp-navy">' + a.title + '</p><span class="text-[10px] text-slate-400">' + a.time + '</span></div><p class="text-[11px] text-slate-500">' + a.body + '</p></div>';
+      }).join('');
+    }
+
+    // ---------- ORGANIZER & ADMIN ----------
+    function renderOrganizer() {
+      document.getElementById('org-stat-events').textContent = state.events.length;
+      var totalVotes = 0;
+      state.events.forEach(function(e) { totalVotes += e.votesCast; });
+      document.getElementById('org-stat-votes').textContent = totalVotes.toLocaleString();
+      document.getElementById('org-events-table').innerHTML = state.events.map(function(e) {
+        return '<div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-200">'
+          + '<div><p class="text-xs font-extrabold text-vp-navy">' + e.title + '</p><p class="text-[11px] text-slate-500">' + e.org + ' • ' + (e.mode === 'paid' ? 'Paid ₦' + e.price + '/vote' : 'Official Free') + '</p></div>'
+          + '<span class="text-xs font-bold text-vp-emerald">' + e.votesCast.toLocaleString() + ' votes</span></div>';
+      }).join('');
+    }
+
+    function openCreateEventModal() {
+      document.getElementById('modal-create-event').classList.remove('hidden');
+    }
+
+    function createNewEvent() {
+      var title = document.getElementById('ce-title').value.trim();
+      var org = document.getElementById('ce-org').value.trim() || 'Verified Organization';
+      var mode = document.getElementById('ce-mode').value;
+      if (!title) { showToast('Enter an event title.'); return; }
+      state.events.unshift({
+        id: 'ev-' + Date.now(),
+        title: title,
+        org: org,
+        country: 'Nigeria',
+        category: mode === 'paid' ? 'Entertainment' : 'University',
+        mode: mode,
+        price: mode === 'paid' ? 100 : 0,
+        votesCast: 0,
+        voted: false,
+        candidates: [
+          { id: 'n1', name: 'Candidate A', role: 'Verified Nominee' },
+          { id: 'n2', name: 'Candidate B', role: 'Verified Nominee' }
+        ]
+      });
+      addAudit('EVENT_PUBLISHED', 'Published event: ' + title);
+      closeModal('modal-create-event');
+      renderOrganizer();
+      showToast('Event published live to Voter App!');
+    }
+
+    function renderAdminAudit() {
+      document.getElementById('admin-audit-count').textContent = state.auditLogs.length;
+      document.getElementById('admin-audit-body').innerHTML = state.auditLogs.map(function(l) {
+        return '<tr><td class="py-2 pr-3 text-slate-400 font-mono">' + l.ts + '</td><td class="py-2 pr-3 font-bold text-vp-navy">' + l.type + '</td><td class="py-2 pr-3 text-slate-600">' + l.detail + '</td><td class="py-2 font-mono text-vp-emerald">' + l.hash + '</td></tr>';
+      }).join('');
+    }
+
+    function exportAuditCSV() {
+      var csv = 'Timestamp,Event Type,Details,Hash\n' + state.auditLogs.map(function(l) {
+        return '"' + l.ts + '","' + l.type + '","' + l.detail + '","' + l.hash + '"';
+      }).join('\n');
+      var blob = new Blob([csv], { type: 'text/csv' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'votepoint-audit-log.csv';
+      a.click();
+      showToast('Audit log exported as CSV!');
+    }
+
+    // ---------- SECURITY CENTER MODAL (10 FLOWS) ----------
+    function openAuthModal(pane) {
+      document.getElementById('modal-auth').classList.remove('hidden');
+      showAuthPane(pane || 'devices');
+    }
+
+    function showAuthPane(p) {
+      var b = document.getElementById('auth-modal-body');
+      if (p === 'passkey') {
+        b.innerHTML = '<div class="space-y-3"><h3 class="text-base font-extrabold text-vp-navy">Passkey Login</h3><p class="text-xs text-slate-500">Sign in passwordlessly using your device passkey.</p><button type="button" onclick="closeModal(\'modal-auth\'); loginVoter({name:\'Chinonso Obi\', email:\'chinonso.obi@unilag.edu.ng\', country:\'Nigeria\', vpId:\'VP-GLB-9421-NG\'}, \'PASSKEY_LOGIN\', \'Signed in with Passkey\');" class="w-full py-3 bg-vp-navy text-white font-bold rounded-xl text-sm">Sign in with Passkey</button></div>';
+      } else if (p === '2fa') {
+        b.innerHTML = '<div class="space-y-3"><h3 class="text-base font-extrabold text-vp-navy">Two-Factor Authentication</h3><p class="text-xs text-slate-500">Demo code: <strong>123456</strong></p><input type="text" value="123456" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-center font-mono text-lg font-bold tracking-widest"/><button type="button" onclick="closeModal(\'modal-auth\'); loginVoter({name:\'Chinonso Obi\', email:\'chinonso.obi@unilag.edu.ng\', country:\'Nigeria\', vpId:\'VP-GLB-9421-NG\'}, \'2FA_LOGIN\', \'Verified 2FA login\');" class="w-full py-3 bg-vp-emerald text-vp-navy font-bold rounded-xl text-sm">Verify 2FA Code</button></div>';
+      } else if (p === 'forgot') {
+        b.innerHTML = '<div class="space-y-3"><h3 class="text-base font-extrabold text-vp-navy">Forgotten Password</h3><input type="email" placeholder="you@example.com" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs"/><button type="button" onclick="addAudit(\'PASSWORD_RESET_REQ\', \'Reset link sent\'); showAuthPane(\'reset\');" class="w-full py-3 bg-vp-navy text-white font-bold rounded-xl text-sm">Send Reset Link</button></div>';
+      } else if (p === 'reset') {
+        b.innerHTML = '<div class="space-y-3"><h3 class="text-base font-extrabold text-vp-navy">Reset Password</h3><input type="password" placeholder="New password" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs"/><input type="password" placeholder="Confirm password" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs"/><button type="button" onclick="addAudit(\'PASSWORD_CHANGED\', \'Password updated\'); closeModal(\'modal-auth\'); showGateView(\'signin\'); showToast(\'Password updated!\');" class="w-full py-3 bg-vp-emerald text-vp-navy font-bold rounded-xl text-sm">Update Password</button></div>';
+      } else if (p === 'recovery') {
+        b.innerHTML = '<div class="space-y-3"><h3 class="text-base font-extrabold text-vp-navy">Account Recovery</h3><input type="text" placeholder="VP-GLB-XXXX-NG or recovery code" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-mono"/><button type="button" onclick="addAudit(\'RECOVERY_SUBMITTED\', \'Account recovery requested\'); closeModal(\'modal-auth\'); showToast(\'Recovery request submitted.\');" class="w-full py-3 bg-vp-navy text-white font-bold rounded-xl text-sm">Start Recovery</button></div>';
+      } else if (p === 'suspicious') {
+        b.innerHTML = '<div class="space-y-3"><div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-xs text-amber-800"><strong class="block mb-1">⚠️ Suspicious Login Detected</strong>Attempt from <strong>Chrome on Windows • Lagos, NG</strong>.</div><div class="grid grid-cols-2 gap-2"><button type="button" onclick="addAudit(\'LOGIN_APPROVED\', \'Approved flagged login\'); closeModal(\'modal-auth\'); showToast(\'Device trusted.\');" class="py-2.5 bg-vp-emerald text-vp-navy font-bold rounded-xl text-xs">Yes, Me</button><button type="button" onclick="addAudit(\'LOGIN_BLOCKED\', \'Blocked suspicious login\'); showAuthPane(\'devices\');" class="py-2.5 bg-red-600 text-white font-bold rounded-xl text-xs">Block It</button></div></div>';
+      } else if (p === 'devices') {
+        b.innerHTML = '<div class="space-y-3"><h3 class="text-base font-extrabold text-vp-navy">Trusted Devices & Sessions</h3><div class="space-y-2 text-xs"><div class="p-3 bg-slate-50 border border-slate-200 rounded-xl flex justify-between"><div><p class="font-bold text-vp-navy">iPhone 15 • Current</p><p class="text-[10px] text-slate-500">Abuja, NG</p></div><span class="text-[10px] font-bold text-emerald-600">Trusted</span></div></div><button type="button" onclick="addAudit(\'SIGNOUT_ALL\', \'Signed out all devices\'); closeModal(\'modal-auth\'); signOutVoter();" class="w-full py-2.5 bg-red-600 text-white font-bold rounded-xl text-xs">Sign Out of All Devices</button></div>';
+      } else if (p === 'locked') {
+        b.innerHTML = '<div class="space-y-3 text-center"><div class="text-3xl">🔒</div><h3 class="text-base font-extrabold text-vp-navy">Account Temporarily Locked</h3><p class="text-xs text-slate-500">Protected for <strong>15 minutes</strong> after failed attempts.</p><button type="button" onclick="showAuthPane(\'recovery\')" class="w-full py-3 bg-vp-navy text-white font-bold rounded-xl text-sm">Verify Identity to Unlock</button></div>';
+      }
+    }
+
+    renderAdminAudit();
+    showGateView('welcome');
+  </script>
+</body>
+</html>
